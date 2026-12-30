@@ -1,0 +1,6 @@
+# Toolchain for this repository's hooks and CI. `mise install`, then `lefthook install`.
+[tools]
+gitleaks = "8.30.1"
+shellcheck = "0.11.0"
+actionlint = "1.7.12"
+lefthook = "latest"

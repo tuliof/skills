@@ -1,0 +1,12 @@
+# Git hooks. Install once per clone: `mise install && lefthook install`. Never bypass with --no-verify.
+pre-commit:
+  jobs:
+    - name: gitleaks (staged secrets)
+      run: mise exec -- gitleaks git --pre-commit --staged --redact --no-banner --verbose
+
+pre-push:
+  jobs:
+    - name: gitleaks (commits being pushed)
+      run: mise exec -- gitleaks git --log-opts="@{push}..HEAD" --redact --no-banner 2>/dev/null || mise exec -- gitleaks git --redact --no-banner
+    - name: checks
+      run: mise exec -- sh tools/check.sh

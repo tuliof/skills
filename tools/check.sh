@@ -1,0 +1,33 @@
+#!/bin/sh
+# Every check this repository runs, locally (pre-push) and in CI.
+# 1. Each skills/<name>/SKILL.md has front matter whose name matches its folder, and a description.
+# 2. shellcheck passes on every shell script.
+# 3. Each skill's own tests in tests/<name>/*.sh pass.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+fail=0
+
+for skill in skills/*/; do
+  name=$(basename "$skill")
+  file="$skill/SKILL.md"
+  if [ ! -f "$file" ]; then echo "FAIL $name: no SKILL.md"; fail=1; continue; fi
+  head -1 "$file" | grep -qx -- '---' || { echo "FAIL $name: SKILL.md does not start with front matter"; fail=1; }
+  fm=$(awk 'NR == 1 { next } /^---$/ { exit } { print }' "$file")
+  printf '%s\n' "$fm" | grep -qx "name: $name" || { echo "FAIL $name: front matter name is not '$name'"; fail=1; }
+  printf '%s\n' "$fm" | grep -q '^description: .' || { echo "FAIL $name: front matter has no description"; fail=1; }
+done
+
+# Lint every tracked or new *.sh file.
+scripts=$(git ls-files --cached --others --exclude-standard '*.sh')
+if [ -n "$scripts" ]; then
+  # shellcheck disable=SC2086 # one word per path; paths have no spaces (checked below)
+  shellcheck -s sh $scripts || fail=1
+fi
+if printf '%s\n' "$scripts" | grep -q ' '; then echo "FAIL a script path contains a space"; fail=1; fi
+
+for t in tests/*/*.sh; do
+  [ -f "$t" ] || continue
+  if sh "$t"; then echo "ok   $t"; else echo "FAIL $t"; fail=1; fi
+done
+
+exit "$fail"
