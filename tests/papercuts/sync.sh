@@ -23,9 +23,9 @@ check() {
   if [ ! -s "$tmp/want" ]; then echo "sync: no block after '$1'"; fail=1; return; fi
   diff -u "$tmp/want" "$dir/$3" >/dev/null || { echo "sync: $3 differs from setup.md ($1)"; diff -u "$tmp/want" "$dir/$3" | head -20; fail=1; }
 }
-check '### 2a.' '```markdown' assets/PAPERCUTS.md
-check '### 2c.' '`````markdown' assets/papercuts.md
-check '### 2d.' '````markdown' assets/papercuts-results.md
+check '### 2a.' '```markdown' assets/log.md
+check '### 2c.' '`````markdown' assets/method.md
+check '### 2d.' '````markdown' assets/results.md
 check '### 3a.' '```sh' scripts/papercuts-due.sh
 check '### 3c.' '```markdown' assets/agents-section.md
 exit "$fail"

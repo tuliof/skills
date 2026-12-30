@@ -3,6 +3,8 @@
 # 1. Each skills/<name>/SKILL.md has front matter whose name matches its folder, and a description.
 # 2. shellcheck passes on every shell script.
 # 3. Each skill's own tests in tests/<name>/*.sh pass.
+# 4. No two paths differ only in case (macOS and Windows file systems would merge them).
+# 5. Every shell script starts with #!/bin/sh (POSIX; shellcheck then checks it as sh).
 set -eu
 cd "$(git rev-parse --show-toplevel)"
 fail=0
@@ -24,6 +26,13 @@ if [ -n "$scripts" ]; then
   shellcheck -s sh $scripts || fail=1
 fi
 if printf '%s\n' "$scripts" | grep -q ' '; then echo "FAIL a script path contains a space"; fail=1; fi
+
+dupes=$(git ls-files --cached --others --exclude-standard | tr '[:upper:]' '[:lower:]' | sort | uniq -d)
+if [ -n "$dupes" ]; then echo "FAIL paths that differ only in case: $dupes"; fail=1; fi
+
+for f in $scripts; do
+  [ "$(head -1 "$f")" = '#!/bin/sh' ] || { echo "FAIL $f: first line is not #!/bin/sh"; fail=1; }
+done
 
 for t in tests/*/*.sh; do
   [ -f "$t" ] || continue

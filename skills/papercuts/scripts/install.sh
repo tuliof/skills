@@ -63,9 +63,9 @@ create() {
   fi
 }
 
-create PAPERCUTS.md PAPERCUTS.md
-create papercuts.md docs/papercuts.md
-create papercuts-results.md docs/papercuts-results.md
+create log.md PAPERCUTS.md
+create method.md docs/papercuts.md
+create results.md docs/papercuts-results.md
 mkdir -p docs/papercuts
 if [ -z "$(ls -A docs/papercuts)" ]; then : >docs/papercuts/.gitkeep && echo "created  docs/papercuts/.gitkeep"; fi
 
