@@ -32,12 +32,23 @@ Or clone the repository and link a skill folder into your agent's skills directo
 
 ## Checks
 
+Commits go straight to `main`; there are no pull requests. So the checks that can stop a mistake run on this machine, before anything leaves it:
+
+| When | What runs | Stops |
+|---|---|---|
+| `git commit` (pre-commit hook) | gitleaks on the staged changes; shellcheck on the staged `*.sh` files | the commit |
+| `git push` (pre-push hook) | gitleaks on the commits being pushed; `tools/check.sh` (front matter, shellcheck on every script, each skill's tests) | the push |
+| On GitHub, during the push | secret scanning push protection (known token formats) | the push, even from a clone without hooks |
+| After the push to `main` (CI) | gitleaks over the whole history, actionlint, `tools/check.sh` | nothing: it fails loudly, as the backstop |
+
+The hooks exist only in a clone where they were installed:
+
 ```sh
-mise install && lefthook install   # once per clone: gitleaks, shellcheck, hooks
-sh tools/check.sh                  # front matter, shellcheck, each skill's tests
+mise install && lefthook install   # once per clone
+sh tools/check.sh                  # the same checks by hand
 ```
 
-CI (`.github/workflows/ci.yml`) runs gitleaks over the whole history, actionlint and `tools/check.sh`.
+Never bypass them with `--no-verify`. If a secret does reach GitHub, rotate it at once: removing the commit does not un-publish it. `main` refuses force pushes and deletion for the same reason.
 
 ## Licence
 

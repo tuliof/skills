@@ -1,9 +1,11 @@
 name: ci
 
+# Commits go straight to main (no pull requests). The local hooks (lefthook.yml) stop a bad
+# commit before it leaves the machine; this run is the backstop for a clone without hooks.
 on:
-  pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
