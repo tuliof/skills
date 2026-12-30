@@ -11,8 +11,14 @@ permissions:
   contents: read
 
 jobs:
+  # Scripts are POSIX sh: run the checks on Linux (where /bin/sh is dash) and on macOS (BSD
+  # sed, grep, date and awk), so a GNU-only flag fails here instead of on someone's Mac.
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - name: Check out (full history, for gitleaks)
@@ -28,9 +34,11 @@ jobs:
       # The whole history, every run: the repository is small, and a secret pushed past the
       # local hooks must fail CI even when it arrived in an earlier commit.
       - name: gitleaks over the whole history
+        if: runner.os == 'Linux'
         run: gitleaks git --redact --no-banner --verbose
 
       - name: actionlint
+        if: runner.os == 'Linux'
         run: actionlint
 
       - name: Checks (front matter, shellcheck, skill tests)

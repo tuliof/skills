@@ -27,7 +27,7 @@ Or clone the repository and link a skill folder into your agent's skills directo
 
 ## Conventions
 
-- **Scripts are POSIX `sh`** and must pass shellcheck. They run inside git hooks and agent sandboxes, where `sh` and `git` are always present and other runtimes may not be. Use Python (standard library only) only for a script that must edit structured files such as JSON, YAML or TOML, where `sh` would have to parse them by hand.
+- **Scripts are POSIX `sh`** (`#!/bin/sh`, no bash features, no GNU-only flags) and must pass `shellcheck -s sh`. CI runs every check on Linux and macOS to prove it. They run inside git hooks and agent sandboxes, where `sh` and `git` are always present and other runtimes may not be. Use Python (standard library only) only for a script that must edit structured files such as JSON, YAML or TOML, where `sh` would have to parse them by hand.
 - **No secrets, ever.** gitleaks runs on every commit and push (lefthook) and over the whole history in CI.
 
 ## Checks
@@ -39,7 +39,7 @@ Commits go straight to `main`; there are no pull requests. So the checks that ca
 | `git commit` (pre-commit hook) | gitleaks on the staged changes; shellcheck on the staged `*.sh` files | the commit |
 | `git push` (pre-push hook) | gitleaks on the commits being pushed; `tools/check.sh` (front matter, shellcheck on every script, each skill's tests) | the push |
 | On GitHub, during the push | secret scanning push protection (known token formats) | the push, even from a clone without hooks |
-| After the push to `main` (CI) | gitleaks over the whole history, actionlint, `tools/check.sh` | nothing: it fails loudly, as the backstop |
+| After the push to `main` (CI) | gitleaks over the whole history, actionlint, and `tools/check.sh` on Linux and macOS | nothing: it fails loudly, as the backstop |
 
 The hooks exist only in a clone where they were installed:
 
