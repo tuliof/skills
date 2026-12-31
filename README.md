@@ -27,7 +27,7 @@ Or clone the repository and link a skill folder into your agent's skills directo
 
 ## Conventions
 
-- **Scripts are POSIX `sh`** (`#!/bin/sh`, no bash features, no GNU-only flags) and must pass `shellcheck -s sh`. CI runs every check on Linux and macOS to prove it. They run inside git hooks and agent sandboxes, where `sh` and `git` are always present and other runtimes may not be. Use Python (standard library only) only for a script that must edit structured files such as JSON, YAML or TOML, where `sh` would have to parse them by hand.
+- **Scripts are POSIX `sh`** (`#!/bin/sh`, no bash features, no GNU-only flags) and must pass `shellcheck -s sh`, with the optional checks turned on in `.shellcheckrc`. CI runs every check on Linux and macOS to prove it. They run inside git hooks and agent sandboxes, where `sh` and `git` are always present and other runtimes may not be. Use Python (standard library only) only for a script that must edit structured files such as JSON, YAML or TOML, where `sh` would have to parse them by hand.
 - **No secrets, ever.** gitleaks runs on every commit and push (lefthook) and over the whole history in CI.
 
 ## Checks

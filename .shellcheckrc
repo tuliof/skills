@@ -1,0 +1,10 @@
+# Applies to every shellcheck run in this repository (hooks, tools/check.sh, CI, editors).
+# Scripts here are POSIX sh: SC3xxx flags bash-only features.
+shell=sh
+# Optional checks (shellcheck --list-optional) that catch real bugs or dead weight.
+# Left out: check-extra-masked-returns (flags every "$(cmd)" inside a test, mostly noise),
+# require-variable-braces and quote-safe-variables (style only), require-double-brackets (bash only).
+enable=check-set-e-suppressed
+enable=add-default-case
+enable=deprecate-which
+enable=useless-use-of-cat

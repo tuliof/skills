@@ -6,7 +6,8 @@
 # 4. No two paths differ only in case (macOS and Windows file systems would merge them).
 # 5. Every shell script starts with #!/bin/sh (POSIX; shellcheck then checks it as sh).
 set -eu
-cd "$(git rev-parse --show-toplevel)"
+root=$(git rev-parse --show-toplevel)
+cd "$root"
 fail=0
 
 for skill in skills/*/; do
